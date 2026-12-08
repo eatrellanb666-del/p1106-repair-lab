@@ -1,0 +1,207 @@
+<!doctype html> <html lang="zh-CN"> <head> <meta charset="utf-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <meta name="description" content="用 HP LaserJet P1106 的真实案例，对比请真人维修和 AI 协助修复的费用、技能、操作与验收。"> <meta name="theme-color" content="#121713"> <title>真人维修与 AI 协助对比 · P1106 修复实验室</title> <style> :root {
+    color-scheme: light;
+    --ink:#151a15; --muted:#525d51; --paper:#f2f3e9; --white:#fbfcf4;
+    --line:#cbd0c1; --night:#121713; --lime:#d4fc63; --lime-deep:#335306;
+    --fault:#ff9b79; --mono:"Cascadia Mono",Consolas,monospace;
+    --sans:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;
+  }
+  *,*::before,*::after { box-sizing:border-box }
+  [hidden] { display:none!important }
+  html { scroll-behavior:smooth }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:var(--sans); overflow-wrap:anywhere }
+  button,a { -webkit-tap-highlight-color:transparent }
+  a { color:inherit }
+  button { font:inherit; cursor:pointer }
+  button:focus-visible,a:focus-visible,summary:focus-visible { outline:3px solid #768f20; outline-offset:4px }
+  .wrap { width:min(1184px,calc(100% - 80px)); margin-inline:auto }
+  .skip { position:absolute; top:10px; left:10px; z-index:5; padding:12px; background:var(--lime); transform:translateY(-150%) }
+  .skip:focus { transform:none }
+  header { background:var(--night); color:#f5f7ec; border-bottom:1px solid #303b2d }
+  .bar { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:20px }
+  .brand { display:flex; gap:10px; align-items:center; font-size:.94rem; font-weight:800; text-decoration:none; white-space:nowrap }
+  .brand-mark { display:grid; place-items:center; width:28px; height:28px; background:var(--lime); color:var(--ink); font:800 20px var(--mono) }
+  nav { display:flex; gap:clamp(12px,2.7vw,36px); align-items:center; color:#c6d0bf; font-size:.84rem }
+  nav a { text-decoration:none; white-space:nowrap }
+  nav a:hover { color:var(--lime) }
+  .hero { background:var(--night); color:#f5f7ec; padding:60px 0 46px; position:relative; overflow:hidden }
+  .hero-grid { display:grid; grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr); align-items:center; gap:42px }
+  .model { margin:0 0 24px; color:var(--lime); font:700 clamp(.72rem,1.3vw,.92rem) var(--mono); letter-spacing:.1em }
+  h1,h2,h3,p { margin-top:0 }
+  h1 { margin-bottom:27px; font-size:clamp(2.75rem,6.3vw,6.35rem); line-height:1.1; letter-spacing:-.055em; font-weight:900 }
+  h1 span { display:block; color:var(--lime) }
+  .intro { max-width:39em; margin-bottom:32px; color:#c7d0bf; font-size:1rem; line-height:1.9 }
+  .jump { display:inline-flex; min-height:46px; align-items:center; gap:28px; padding:0 17px; text-decoration:none; background:var(--lime); color:var(--ink); font-size:.88rem; font-weight:800; transition:background .2s }
+  .jump:hover { background:#f0ffb4 }
+  .jump span { font:800 1.1rem var(--mono) }
+  .cost-panel { margin:0; min-width:0; border:1px solid #515d4d; background:#1a231a }
+  .cost-panel > header { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:14px 17px; background:#243023; font-size:.8rem }
+  .cost-panel > header span { color:#bec9bb; font:700 .73rem var(--mono) }
+  .cost-grid { display:grid; grid-template-columns:1fr 1fr }
+  .cost-card { padding:22px 16px 19px; min-width:0 }
+  .cost-card + .cost-card { border-left:1px solid #515d4d; background:#212e1c }
+  .cost-card h2 { margin:0 0 18px; font-size:.9rem; letter-spacing:0 }
+  .cost-number { display:block; color:#f7e0c4; font:800 clamp(1.7rem,3.5vw,3.5rem)/1 var(--mono); letter-spacing:-.09em; white-space:nowrap }
+  .cost-card + .cost-card .cost-number { color:var(--lime) }
+  .cost-card p { margin:10px 0 0; color:#cfdbca; line-height:1.65; font-size:.79rem }
+  .cost-caption { padding:13px 16px; border-top:1px solid #515d4d; color:#c4cfbd; font-size:.76rem; line-height:1.6 }
+  .cost-caption a,.source-note a { text-underline-offset:3px }
+  .blueprint { margin:0; min-width:0; border:1px solid #374334; background-color:#191f18; background-image:linear-gradient(#38472e55 1px,transparent 1px),linear-gradient(90deg,#38472e55 1px,transparent 1px); background-size:24px 24px }
+  .figtop,.figbottom { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 17px; font:700 .72rem var(--mono); letter-spacing:.04em; color:#b2c0a9 }
+  .figtop { border-bottom:1px solid #394733 }
+  .figbottom { border-top:1px solid #394733 }
+  .live { color:var(--lime); white-space:nowrap }
+  .live::before { content:""; display:inline-block; width:7px; height:7px; margin-right:8px; border-radius:50%; background:currentColor; box-shadow:0 0 12px currentColor; vertical-align:1px }
+  .scene { position:relative; width:100%; aspect-ratio:1.61; display:grid; place-items:center; isolation:isolate }
+  .scene::before { content:""; position:absolute; width:56%; height:80%; border:1px solid #60764880; border-radius:50%; background:radial-gradient(ellipse,#a8ea2420,transparent 65%); z-index:-1 }
+  .scene::after { content:""; position:absolute; inset:9% 10%; border:1px dashed #80967157; pointer-events:none; z-index:-1 }
+  .printer { position:relative; width:60%; aspect-ratio:1.96; margin-top:12%; filter:drop-shadow(0 19px 20px #0009) }
+  .printer .top { position:absolute; inset:0 2% 52%; background:linear-gradient(180deg,#e0e6d2 0%,#939d88 68%,#788572 100%); border-radius:18px 18px 5px 5px; clip-path:polygon(8% 0,92% 0,100% 85%,100% 100%,0 100%,0 85%) }
+  .printer .top::before { content:""; position:absolute; inset:20% 21% 33%; border:1px solid #6e7968; border-radius:4px; background:linear-gradient(#555e50,#8b9880); box-shadow:inset 0 3px 8px #303c2d70 }
+  .printer .face { position:absolute; inset:41% 0 10%; border:1px solid #6e7d68; border-top-color:#dce4d2; border-radius:5px 5px 12px 12px; background:linear-gradient(180deg,#b7c1ad 2%,#919d89 10%,#667362 11%,#444f43 80%,#354035); box-shadow:inset 0 -6px 10px #23302255 }
+  .printer .face::before { content:""; position:absolute; top:36%; left:12%; width:6%; aspect-ratio:1; border-radius:50%; background:#c2ff54; border:2px solid #263e16; box-shadow:0 0 14px #ceff54b0 }
+  .printer .face::after { content:""; position:absolute; left:26%; right:11%; top:28%; height:35%; border-radius:4px; background:#192019; box-shadow:inset 0 2px 5px #000c,0 1px #a7b59a }
+  .printer .tray { position:absolute; inset:86% 7% 0; border-radius:0 0 8px 8px; background:linear-gradient(#4d584a,#242b23); border:1px solid #62705e }
+  .sheet { position:absolute; z-index:1; left:33%; width:49%; top:-26%; height:58%; clip-path:polygon(13% 0,97% 0,100% 100%,0 100%); background:#f8fae9; color:#233220; padding:8% 8% 0 10%; transform-origin:50% 100%; animation:sheet-in .95s ease-out both }
+  .sheet b { display:block; font:800 clamp(.43rem,1.1vw,.68rem) var(--mono); margin-bottom:5% }
+  .sheet i { display:block; width:100%; height:3px; margin-top:5%; background:#829077 }
+  .sheet i:last-child { width:68% }
+  @keyframes sheet-in { from { transform:scaleY(.08); opacity:.4 } to { transform:scaleY(1); opacity:1 } }
+  .callout { position:absolute; display:flex; gap:7px; align-items:center; color:var(--lime); font:700 .68rem var(--mono); white-space:nowrap }
+  .callout::before,.callout::after { background:#9cb770; height:1px; width:36px }
+  .callout.usb { bottom:17%; left:10% }
+  .callout.usb::after,.callout.a4::before { content:"" }
+  .callout.a4 { top:20%; right:10% }
+  .checks { display:grid; grid-template-columns:repeat(3,1fr); margin-top:40px; border:1px solid #394733 }
+  .checks div { padding:13px 18px; display:flex; align-items:center; gap:11px; font-size:.81rem; color:#dce4d6 }
+  .checks div+div { border-left:1px solid #394733 }
+  .checks b { color:var(--lime); font:800 .87rem var(--mono) }
+  section[id] { scroll-margin-top:18px }
+  .section { padding:clamp(52px,8vw,96px) 0 }
+  .eyebrow { margin-bottom:13px; color:#426012; font:800 .76rem var(--mono); letter-spacing:.18em }
+  h2 { margin-bottom:13px; font-size:clamp(2rem,4.5vw,4rem); letter-spacing:-.055em; line-height:1.16 }
+  .lede { margin-bottom:27px; color:var(--muted); line-height:1.8; max-width:50em; font-size:.94rem }
+  .matrix { margin-top:28px; border:1px solid #aab6a1; background:var(--white); --compare-columns:minmax(120px,.56fr) repeat(2,minmax(0,1fr)) }
+  .matrix-head,.matrix-row { display:grid; grid-template-columns:var(--compare-columns) }
+  .matrix-head { color:#e8efe5; background:#243021 }
+  .matrix-head > *,.matrix-row > * { margin:0; padding:16px 20px; min-width:0 }
+  .matrix-head > :last-child { color:var(--lime); background:#2c3c25 }
+  .matrix-row { border-top:1px solid #b9c5b1 }
+  .matrix-row > :first-child { background:#e7eadc }
+  .matrix-row > :nth-child(2) { background:#faf6e9 }
+  .matrix-row > :nth-child(3) { background:#f1f6e8 }
+  .matrix-row > * + * { border-left:1px solid #b9c5b1 }
+  .matrix-row h3 { font-size:.94rem }
+  .matrix-row p { font-size:.88rem; line-height:1.75; color:#384534 }
+  .matrix-row p strong { color:#202b1e }
+  .source-note { margin:15px 0 0; color:var(--muted); font-size:.81rem; line-height:1.78 }
+  .action-compare { margin-top:47px }
+  .action-compare h3 { margin-bottom:14px; font-size:1.35rem }
+  .action-pairs { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+  .action-track { border:1px solid var(--line); padding:18px 17px; background:#fdf8ed }
+  .action-track + .action-track { background:#edf5df }
+  .action-track h4 { margin:0 0 15px; font-size:.97rem }
+  .action-track ol { margin:0; padding-left:1.35em; font-size:.86rem; line-height:1.75 }
+  .action-track li + li { margin-top:7px }
+  .action-track li::marker { color:#496123; font-weight:800 }
+  .lab { background:#171d17; color:#edf3e5; border:1px solid #383f34; --signal:var(--fault) }
+  .lab[data-mode="after"] { --signal:var(--lime) }
+  .lab-toolbar { display:flex; gap:14px; justify-content:space-between; align-items:center; padding:14px 20px; border-bottom:1px solid #384237 }
+  .switch { display:inline-flex; gap:2px; padding:3px; background:#262f25; border:1px solid #4b5948 }
+  .switch button,.replay { min-height:39px; border:0; color:#cdd8c9; background:transparent; padding:0 14px; font-size:.82rem; font-weight:750 }
+  .switch button[aria-pressed="true"] { background:var(--signal); color:#1a2116 }
+  .switch button:hover:not([aria-pressed="true"]),.replay:hover { color:white; background:#394737 }
+  .replay { border:1px solid #4f604c }
+  .replay span { padding-right:6px; font-size:1rem }
+  .circuit { padding:29px 28px 25px; background-image:radial-gradient(#83977a40 1px,transparent 1px); background-size:15px 15px }
+  .route { display:grid; grid-template-columns:minmax(0,1fr) minmax(13px,.21fr) minmax(0,1fr) minmax(13px,.21fr) minmax(0,1fr) minmax(13px,.21fr) minmax(0,1fr); align-items:center }
+  .route-card { display:grid; align-content:center; justify-items:center; text-align:center; min-height:123px; padding:9px 5px; background:#232c22; border:1px solid #566650; gap:6px }
+  .route-card strong { font-size:clamp(.75rem,1.7vw,1rem) }
+  .route-card small { color:#bfc8b9; font-size:clamp(.61rem,1.45vw,.76rem); line-height:1.4 }
+  .route-card.off { opacity:.66; border-style:dashed }
+  .route-card.alert,.route-card.done { border-color:var(--signal) }
+  .route-card.alert small,.route-card.done small { color:var(--signal) }
+  .icon { display:grid; place-items:center; min-height:30px; min-width:28px; color:var(--signal); font:800 1.25rem var(--mono) }
+  .wire { position:relative; height:1px; background:var(--signal) }
+  .wire.cut { background:repeating-linear-gradient(90deg,#677166 0 4px,transparent 4px 8px) }
+  .wire::after { content:""; position:absolute; top:-2px; right:1px; width:5px; height:5px; border-right:1px solid var(--signal); border-top:1px solid var(--signal); transform:rotate(45deg) }
+  .wire.cut::after { display:none }
+  .wire i { display:none; position:absolute; width:7px; height:7px; border-radius:50%; top:-3px; left:0; background:var(--signal); box-shadow:0 0 11px var(--signal) }
+  .anim .wire:not(.cut) i { display:block; animation:flow .58s ease-out both }
+  .anim .wire:nth-child(4) i { animation-delay:.43s }
+  .anim .wire:nth-child(6) i { animation-delay:.86s }
+  @keyframes flow { from { left:0; opacity:1 } 90% { opacity:1 } to { left:calc(100% - 6px); opacity:0 } }
+  .trace { padding:14px 20px; display:flex; align-items:baseline; min-height:59px; justify-content:space-between; gap:16px; background:#20291f; border-top:1px solid #384237; color:#d1dcd0 }
+  .trace strong { color:var(--signal); font-size:.86rem; flex-shrink:0 }
+  .trace span { font-size:.82rem; line-height:1.6 }
+  .steps-section { background:var(--white); border-block:1px solid var(--line) }
+  .timeline { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin:32px 0 0; padding:0; list-style:none }
+  .step { position:relative; min-width:0; background:var(--paper); border:1px solid var(--line); padding:21px 17px 19px; display:flex; flex-direction:column }
+  .step::before { content:""; width:11px; height:11px; border:2px solid var(--ink); background:var(--lime); margin-bottom:20px; border-radius:50% }
+  .step:not(:last-child)::after { content:""; position:absolute; top:26px; right:-14px; width:14px; height:1px; background:#6a7858 }
+  .step h3 { margin-bottom:10px; font-size:1.11rem }
+  .step p { color:var(--muted); font-size:.86rem; line-height:1.76; margin-bottom:16px }
+  .evidence { align-self:flex-start; margin-top:auto; display:inline-block; padding:6px 8px; background:#e1e5d7; color:#323d2d; font:700 .72rem var(--mono) }
+  .step:last-child .evidence { background:#e4f7b0; color:#2e490a }
+  .detail { margin-top:26px; border-top:1px solid var(--line) }
+  details { border-bottom:1px solid var(--line) }
+  summary { cursor:pointer; padding:14px 2px; font-weight:800; font-size:.91rem }
+  summary::marker { color:#527219 }
+  details p { padding:0 4px 3px 19px; margin-bottom:15px; color:var(--muted); line-height:1.85; font-size:.89rem }
+  code { font-family:var(--mono) }
+  .verify { padding:50px 0 63px }
+  .result-grid { display:grid; grid-template-columns:1.23fr 1fr; gap:23px; align-items:stretch }
+  .result-grid .blueprint { color:#f5f7ec }
+  .proof { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:24px; padding:26px; margin-top:0; background:var(--lime); border:1px solid #b0ce5f }
+  .proof-mark { width:64px; height:64px; display:grid; place-items:center; border:1px solid #486521; color:#263a11; font:800 2rem var(--mono) }
+  .proof h2 { font-size:clamp(1.4rem,3vw,2.35rem); margin-bottom:7px; letter-spacing:-.04em }
+  .proof p { margin:0; line-height:1.7; font-size:.9rem }
+  footer { border-top:1px solid var(--line); color:var(--muted); padding:23px 0 25px; font-size:.83rem }
+  .foot { display:flex; justify-content:space-between; gap:12px 25px; flex-wrap:wrap }
+  footer a { text-underline-offset:4px }
+  @media(max-width:850px) {
+    .wrap { width:calc(100% - 48px) }
+    .hero-grid { gap:24px }
+    .hero { padding-top:46px }
+    .timeline { grid-template-columns:repeat(2,1fr) }
+    .step:nth-child(2)::after { display:none }
+  }
+  @media(max-width:610px) {
+    .wrap { width:calc(100% - 32px) }
+    .bar { min-height:58px; gap:8px }
+    .brand { font-size:.81rem; gap:7px }
+    .brand-mark { width:23px; height:23px; font-size:16px }
+    nav { gap:12px; font-size:.72rem }
+    nav a:last-child { display:none }
+    .hero { padding:36px 0 29px }
+    .hero-grid { grid-template-columns:1fr; gap:26px }
+    .model { margin-bottom:16px }
+    h1 { margin-bottom:16px }
+    .intro { margin-bottom:19px }
+    .checks { margin-top:20px }
+    .checks div { padding:10px 7px; gap:4px; font-size:.67rem; line-height:1.4 }
+    .checks b { font-size:.76rem }
+    .cost-card { padding:16px 11px }
+    .cost-card h2 { margin-bottom:11px; font-size:.82rem }
+    .cost-number { font-size:clamp(1.7rem,8vw,2.5rem) }
+    .cost-panel > header,.cost-caption { padding-inline:11px }
+    .matrix { --compare-columns:repeat(2,minmax(0,1fr)) }
+    .matrix-head > :first-child { display:none }
+    .matrix-head > *,.matrix-row > * { padding:11px 10px }
+    .matrix-row > :first-child { grid-column:1/-1; padding-block:8px }
+    .matrix-row > :nth-child(2) { border-left:0 }
+    .matrix-row > p { border-top:1px solid #ccd4c5; font-size:.79rem; line-height:1.64 }
+    .action-pairs,.result-grid { grid-template-columns:1fr }
+    .lab-toolbar { padding:10px 9px; gap:5px }
+    .switch button,.replay { padding-inline:8px; font-size:.75rem }
+    .circuit { padding:15px 7px }
+    .route-card { min-height:110px; padding:5px 2px }
+    .trace { padding:10px; min-height:66px; flex-direction:column; gap:5px }
+    .step { padding:16px 12px }
+    .step h3 { font-size:.98rem }
+    .step p { font-size:.8rem }
+    .proof { gap:13px; padding:17px }
+    .proof-mark { width:43px; height:43px; font-size:1.35rem }
+  }
+  @media(max-width:360px) { .route-card strong { font-size:.68rem } .route-card small { font-size:.58rem } }
+  @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important } .anim .wire i { display:none!important } }
+  @media print { body,header,.hero,.lab,.circuit,.trace,.route-card { background:white!important; color:#111!important } .wrap { width:100% } .hero { padding-top:16px } .hero-grid { display:block } .blueprint,nav,.jump,.lab-toolbar { display:none } .hero h1 span,.model,.intro,.checks div,.route-card small,.trace strong,.trace span { color:#111!important } .section,.verify { padding:20px 0 } .timeline { grid-template-columns:repeat(2,1fr) } .step,.proof,.lab { break-inside:avoid } } </style> </head> <body id="top"> <a class="skip" href="#main">跳到正文</a> <header> <div class="wrap bar"> <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">⌁</span>打印机修复实验室</a> <nav aria-label="页内导航"><a href="#comparison">维修对比</a><a href="#circuit">故障线路</a><a href="#steps">实修记录</a></nav> </div> </header> <main id="main"> <section class="hero" aria-labelledby="title"> <div class="wrap"> <div class="hero-grid"> <div> <p class="model">HP LASERJET P1106 / WINDOWS 11</p> <h1 id="title">这台打印机<span>谁来修？</span></h1> <p class="intro">同一台接上 USB 却打不出来的惠普 P1106。请真人维修要花多少钱、找什么水平的人？对照这次 AI 协助修复，看看双方各自需要做什么。</p> <a class="jump" href="#comparison">查看两种修法 <span aria-hidden="true">↓</span></a> </div> <figure class="cost-panel" aria-label="真人服务报价和本次维修额外支出"> <header><strong>这次故障的维修成本</strong><span>人民币</span></header> <div class="cost-grid"> <div class="cost-card"><h2>真人 · 公开服务价</h2><strong class="cost-number">¥50–100</strong><p>上海一家服务商的安装调试报价。另有远程驱动安装样本 ¥99／台。</p></div> <div class="cost-card"><h2>AI 协助 · 本次实付</h2><strong class="cost-number">¥0</strong><p>额外人工维修费与配件费。AI 服务本身的费用未核算。</p></div> </div> <figcaption class="cost-caption">真人报价是商家样本，这次识别故障可能需要单独确认服务范围。<a href="#price-sources">查看价格来源</a></figcaption> </figure> </div> <div class="checks" aria-label="修复后的状态"> <div><b aria-hidden="true">✓</b> 识别出实体打印机</div> <div><b aria-hidden="true">✓</b> 测试任务完成</div> <div><b aria-hidden="true">✓</b> 出纸且字迹正常</div> </div> </div> </section> <section class="section wrap" id="comparison" aria-labelledby="comparison-title"> <p class="eyebrow">HUMAN / AI</p> <h2 id="comparison-title">花费、水平、分工</h2> <p class="lede">对比范围是这台打印机的 Windows USB 识别与驱动故障，验收标准都是实际打印一张正常测试页。</p> <div class="matrix" role="table" aria-label="真人维修与 AI 协助逐项比较"> <div class="matrix-head" role="row"><strong role="columnheader">比较项目</strong><strong role="columnheader">请真人维修</strong><strong role="columnheader">本次 AI 协助</strong></div> <div class="matrix-row" role="row"> <h3 role="rowheader">费用</h3> <p role="cell"><strong>安装调试 ¥50–100；远程驱动安装 ¥99／台。</strong> 两个不同商家的公开样本。识别故障是否按驱动安装计价，以及上门服务费，要提前问清。</p> <p role="cell"><strong>额外维修人工费和配件费均为 ¥0。</strong> 使用现有电脑和打印机，消耗一张 A4 纸。AI 订阅或服务费用未计入。</p> </div> <div class="matrix-row" role="row"> <h3 role="rowheader">需要的水平</h3> <p role="cell"><strong>熟悉 Windows 外设的桌面运维或办公设备技术员。</strong> 会读设备管理器和队列，能区分虚拟光驱与打印接口，能判断老型号驱动是否匹配。这次修复只涉及设备设置和驱动。</p> <p role="cell"><strong>AI 负责电脑端诊断与操作。</strong> 它读取设备属性，查惠普文档，验证签名、安装驱动并读取打印日志。现场用户负责按电源键、放纸和观察出纸。</p> </div> <div class="matrix-row" role="row"> <h3 role="rowheader">时间与现场</h3> <p role="cell">真人远程同样需要用户配合按键和看出纸。上门还需要约时间，技术员可以亲自检查线缆、指示灯和纸路。本案没有实测真人耗时。</p> <p role="cell">从第一轮检查到 Windows 记录完成约 <strong>6 分钟</strong>（20:49–20:55）。本次包含安装和重启配合，实体出纸由用户随后确认。</p> </div> <div class="matrix-row" role="row"> <h3 role="rowheader">验收和边界</h3> <p role="cell">现场技术员可以直接检查走纸和字迹，也能继续排查卡纸、异响或持续空白等实体故障。远程服务由现场人员提供这些观察。</p> <p role="cell">Windows 报告 <strong>USB001 完成 1 页</strong>、队列清空。用户确认出纸和字迹正常，两边的证据合在一起才算完成本次验收。</p> </div> </div> <p class="source-note" id="price-sources">取价日期 2026 年 12 月 8 日。各商家覆盖地区和服务项目不同，样本仅供估算。<a href="https://www.xudanet.com/cn/service/printer-repair/">旭达电脑 · 安装调试</a> · <a href="https://www.qudongwu.com/curcat/202511/00000002.html">驱动屋 · 远程服务收费</a></p> <div class="action-compare"> <h3>同一个故障，两条操作路线</h3> <div class="action-pairs"> <article class="action-track"> <h4>真人技术员 · 预计工作</h4> <ol> <li>核对机身型号、Windows 版本和 USB 连接。</li> <li>打开设备管理器和打印机列表，判断是连线、设备识别还是队列出错。</li> <li>确认是 Smart Install 后，用惠普工具关闭它，装匹配的驱动并重启打印机。</li> <li>发一张测试页，现场查看或请用户核对纸张和字迹。</li> </ol> </article> <article class="action-track"> <h4>AI 协助 · 实际完成</h4> <ol> <li>查打印服务、队列和 USB 属性，确认 P1106 被识别成虚拟光驱。</li> <li>验证官方工具的签名，关闭 Smart Install，导入匹配的多语言驱动。</li> <li>用户重启并放入 A4 纸，Windows 新建 P1106 队列并绑定 USB001。</li> <li>发测试页、查事件 307，用户确认实际出纸且内容清晰。</li> </ol> </article> </div> </div> </section> <section class="section wrap" id="circuit" aria-labelledby="circuit-title"> <p class="eyebrow">SIGNAL PATH</p> <h2 id="circuit-title">这张纸卡在哪一步？</h2> <p class="lede">切换修复前后，比较 Windows 识别到的设备和测试页的去向。</p> <div class="lab" data-mode="before"> <div class="lab-toolbar" hidden> <div class="switch" role="group" aria-label="选择线路状态"> <button type="button" data-value="before" aria-pressed="true">修复前</button> <button type="button" data-value="after" aria-pressed="false">修复后</button> </div> <button class="replay" type="button"><span aria-hidden="true">↻</span>重放信号</button> </div> <div class="circuit"> <div class="route" aria-label="打印线路示意"> <div class="route-card"><span class="icon" aria-hidden="true">▣</span><strong>Windows</strong><small>请求打印</small></div> <span class="wire" aria-hidden="true"><i></i></span> <div class="route-card alert"><span class="icon" aria-hidden="true">◎</span><strong>USB 枚举</strong><small>Smart Install 光驱</small></div> <span class="wire cut" aria-hidden="true"><i></i></span> <div class="route-card off"><span class="icon" aria-hidden="true">▤</span><strong>打印队列</strong><small>实体队列缺失</small></div> <span class="wire cut" aria-hidden="true"><i></i></span> <div class="route-card off"><span class="icon" aria-hidden="true">□</span><strong>出纸口</strong><small>未出纸</small></div> </div> </div> <div class="trace" role="status"><strong>断点 · 设备识别</strong><span>Windows 只看到虚拟光驱，找不到这台打印机的打印队列。</span></div> </div> <noscript><p class="lede" id="signal-static">修复后的线路为 Windows → USB 打印接口 → 惠普驱动与 USB001 打印队列 → A4 测试页。</p></noscript> </section> <section class="section steps-section" id="steps" aria-labelledby="steps-title"> <div class="wrap"> <p class="eyebrow">REPAIR LOG</p> <h2 id="steps-title">修复是怎么做的？</h2> <p class="lede">从 Windows 队列和 USB 设备清单入手，定位问题，再用真实出纸验证。</p> <ol class="timeline"> <li class="step"><h3>检查打印服务</h3><p>Print Spooler 正在运行。<code>Get-Printer</code> 只列出 Microsoft Print to PDF，实体机没有可接收任务的队列。</p><span class="evidence">Get-Printer</span></li> <li class="step"><h3>核对 USB 身份</h3><p>USB 设备描述给出了 P1106 型号。Windows 把它登记成 HP Smart Install 虚拟光驱，系统里没有对应的 USB 打印接口。</p><span class="evidence">Get-PnpDevice</span></li> <li class="step"><h3>关闭 Smart Install</h3><p>用惠普官方工具关掉打印机的自动安装功能，并将适配 P1106 的打印驱动导入 Windows。随后关机再开机。</p><span class="evidence">HP 工具 + pnputil</span></li> <li class="step"><h3>发一张测试页</h3><p>Windows 为 P1106 建立了打印队列，绑定到 USB001。测试任务通过该端口完成，用户确认拿到了字迹正常的纸张。</p><span class="evidence">打印事件 307 · 1 页</span></li> </ol> <div class="detail"> <details> <summary>为什么 USB 连上了，打印机还是不在列表里？</summary> <p>USB 接上后，Windows 会枚举设备，了解它提供哪些接口。这台机器的 Smart Install 会模拟一张内置安装光盘。排查时，电脑已经能读取这台 P1106 的 USB 设备信息，但只识别出了它的存储功能。Windows 要先看到 USB 打印接口，才能给这台设备建立可用的打印队列。</p> </details> <details> <summary>驱动是怎么装进去的？</summary> <p>先验证惠普安装包的数字签名。英文驱动包单独导入时缺少简体中文文件，因此使用了打印机自带的多语言驱动。核对其中的 <code>HP1100.INF</code>、驱动压缩包和签名目录文件（<code>.cat</code>）与惠普官方基本驱动一致后，用 <code>pnputil</code> 导入。打印机重启后，Windows 将驱动匹配到实际设备。</p> </details> <details> <summary>怎样确认任务完成并且真的出了纸？</summary> <p>发出一张 A4 Windows 测试页后，打印服务记录了事件 307，显示 P1106 通过 <code>USB001</code> 完成一页，随后队列清空。事件记录提供了电脑端证据，出纸和字迹则由现场确认。</p> </details> </div> </div> </section> <section class="verify wrap" id="result" aria-labelledby="result-title"> <div class="result-grid"> <div class="proof"> <div class="proof-mark" aria-hidden="true">✓</div> <div><h2 id="result-title">1 张 A4 测试页，字迹正常</h2><p>在 Windows 打印对话框中，选择 <strong>HP LaserJet Professional P1106</strong> 即可使用这台打印机。</p></div> </div> <figure class="blueprint" aria-label="打印机输出一张 A4 测试页的示意图"> <div class="figtop"><span>HP LASERJET P1106</span><span class="live">实测出纸</span></div> <div class="scene" aria-hidden="true"> <span class="callout a4">A4 测试页</span> <div class="printer"><div class="top"></div><div class="sheet"><b>TEST PAGE</b><i></i><i></i><i></i></div><div class="face"></div><div class="tray"></div></div> <span class="callout usb">USB001</span> </div> <figcaption class="figbottom"><span>USB 直连</span><span>出纸示意</span></figcaption> </figure> </div> </section> </main> <footer> <div class="wrap foot"><span>HP LaserJet P1106 修复记录 · 2026 年 12 月 8 日</span><a href="https://support.hp.com/hr-en/document/ish_6658518-6658568-16">惠普 Smart Install 故障说明 ↗</a></div> </footer> <script>const lab=document.querySelector(".lab"),toolbar=lab.querySelector(".lab-toolbar"),circuit=lab.querySelector(".circuit"),cards=Array.from(lab.querySelectorAll(".route-card")),wires=Array.from(lab.querySelectorAll(".wire")),buttons=Array.from(toolbar.querySelectorAll("[data-value]")),status=lab.querySelector(".trace"),states={before:{cards:[["▣","Windows","请求打印",""],["◎","USB 枚举","Smart Install 光驱","alert"],["▤","打印队列","实体队列缺失","off"],["□","出纸口","未出纸","off"]],headline:"断点 · 设备识别",description:"Windows 只看到虚拟光驱，找不到这台打印机的打印队列。"},after:{cards:[["▣","Windows","测试页已提交",""],["↔","USB 枚举","打印接口可用",""],["▤","打印队列","HP 驱动 · USB001",""],["✓","出纸口","A4 · 字迹正常","done"]],headline:"通过 · 实体出纸",description:"惠普驱动经 USB001 发送测试页，Windows 记录完成，现场确认出纸。"}};function replay(){circuit.classList.remove("anim"),circuit.offsetWidth,circuit.classList.add("anim")}function show(e){const t=states[e];lab.dataset.mode=e,buttons.forEach(t=>t.setAttribute("aria-pressed",String(t.dataset.value===e))),cards.forEach((e,r)=>{const[a,o,s,c]=t.cards[r];e.className=c?"route-card "+c:"route-card",e.querySelector(".icon").textContent=a,e.querySelector("strong").textContent=o,e.querySelector("small").textContent=s}),wires.forEach((t,r)=>t.classList.toggle("cut","before"===e&&r>0)),status.querySelector("strong").textContent=t.headline,status.querySelector("span").textContent=t.description,replay()}buttons.forEach(e=>e.addEventListener("click",()=>show(e.dataset.value))),toolbar.querySelector(".replay").addEventListener("click",replay),toolbar.hidden=!1</script> </body> </html> 
